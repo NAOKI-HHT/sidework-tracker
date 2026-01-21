@@ -1,0 +1,1950 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>副業トラッカー</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 16px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 4px;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .stat-value.large {
+            font-size: 32px;
+        }
+
+        .stat-sub {
+            font-size: 11px;
+            color: #999;
+            margin-top: 2px;
+        }
+
+        .stopwatch-card {
+            background: white;
+            padding: 24px;
+            border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            margin-bottom: 20px;
+        }
+
+        .stopwatch-display {
+            font-size: 56px;
+            font-weight: 700;
+            text-align: center;
+            font-variant-numeric: tabular-nums;
+            margin-bottom: 20px;
+            color: #667eea;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        button {
+            flex: 1;
+            padding: 16px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        button:active {
+            transform: scale(0.96);
+        }
+
+        .btn-start {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-pause {
+            background: #f59e0b;
+            color: white;
+        }
+
+        .btn-stop {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-script {
+            background: #8b5cf6;
+            color: white;
+            font-size: 14px;
+            padding: 12px;
+        }
+
+        .btn-disabled {
+            background: #d1d5db;
+            color: #9ca3af;
+            cursor: not-allowed;
+        }
+
+        .btn-disabled:active {
+            transform: none;
+        }
+
+        .toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.85);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 14px;
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+            max-width: 90%;
+            text-align: center;
+        }
+
+        .toast.show {
+            opacity: 1;
+        }
+
+        .levelup-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+        }
+
+        .levelup-content {
+            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            animation: levelupPop 0.5s ease-out;
+        }
+
+        @keyframes levelupPop {
+            0% { transform: scale(0.5); opacity: 0; }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .levelup-title {
+            font-size: 32px;
+            font-weight: 900;
+            color: white;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .levelup-text {
+            font-size: 48px;
+            font-weight: 900;
+            color: white;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.4);
+        }
+
+        .history-section {
+            background: white;
+            padding: 20px;
+            border-radius: 16px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: #333;
+        }
+
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .history-item:last-child {
+            border-bottom: none;
+        }
+
+        .history-info {
+            flex: 1;
+        }
+
+        .history-date {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 2px;
+        }
+
+        .history-duration {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .btn-delete {
+            background: #ef4444;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            border: none;
+            cursor: pointer;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1500;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 24px;
+            border-radius: 16px;
+            max-width: 320px;
+            width: 90%;
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .modal-text {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-modal {
+            flex: 1;
+            padding: 12px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-cancel {
+            background: #e5e7eb;
+            color: #333;
+        }
+
+        .btn-confirm {
+            background: #8b5cf6;
+            color: white;
+        }
+
+        .undo-section {
+            text-align: center;
+            margin-top: 8px;
+        }
+
+        .btn-undo {
+            background: #6b7280;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 13px;
+            border: none;
+            cursor: pointer;
+        }
+
+        .empty-message {
+            text-align: center;
+            color: #999;
+            padding: 20px;
+            font-size: 14px;
+        }
+
+        .manual-input-section {
+            margin-top: 20px;
+        }
+
+        .section-divider {
+            height: 1px;
+            background: #e5e7eb;
+            margin-bottom: 16px;
+        }
+
+        .manual-input-title {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .manual-input-form {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .time-input-group {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex: 1;
+        }
+
+        .time-input {
+            width: 60px;
+            padding: 10px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            text-align: center;
+            -webkit-appearance: none;
+            -moz-appearance: textfield;
+        }
+
+        .time-input::-webkit-outer-spin-button,
+        .time-input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        .time-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .time-unit {
+            font-size: 13px;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .btn-add-manual {
+            background: #3b82f6;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .btn-add-manual:active {
+            transform: scale(0.96);
+        }
+
+        .week-time-card {
+            background: white;
+            padding: 16px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .battle-section {
+            background: white;
+            padding: 20px;
+            border-radius: 16px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .btn-battle {
+            width: 100%;
+            background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%);
+            color: white;
+            padding: 16px;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(244, 63, 94, 0.3);
+            margin-top: 12px;
+        }
+
+        .btn-battle:active {
+            transform: scale(0.98);
+        }
+
+        .battle-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.9);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2500;
+        }
+
+        .battle-content {
+            max-width: 400px;
+            width: 90%;
+        }
+
+        .monster-appear {
+            text-align: center;
+            animation: monsterAppear 0.5s ease-out;
+        }
+
+        @keyframes monsterAppear {
+            0% { transform: scale(0) rotate(-180deg); opacity: 0; }
+            100% { transform: scale(1) rotate(0); opacity: 1; }
+        }
+
+        .monster-emoji {
+            font-size: 120px;
+            margin-bottom: 20px;
+            animation: monsterFloat 2s ease-in-out infinite;
+        }
+
+        @keyframes monsterFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .monster-name {
+            font-size: 32px;
+            font-weight: 900;
+            color: white;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .monster-level {
+            font-size: 20px;
+            font-weight: 700;
+            color: #fbbf24;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+
+        .battle-action {
+            text-align: center;
+            animation: battleShake 0.5s ease-in-out infinite;
+        }
+
+        @keyframes battleShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .battle-message {
+            font-size: 28px;
+            font-weight: 700;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .battle-result {
+            text-align: center;
+            animation: resultPop 0.5s ease-out;
+        }
+
+        @keyframes resultPop {
+            0% { transform: scale(0); opacity: 0; }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .result-title {
+            font-size: 48px;
+            font-weight: 900;
+            margin-bottom: 20px;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.5);
+        }
+
+        .result-title.win {
+            color: #fbbf24;
+        }
+
+        .result-title.lose {
+            color: #6b7280;
+        }
+
+        .result-reward {
+            font-size: 32px;
+            font-weight: 700;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .task-section {
+            background: white;
+            padding: 20px;
+            border-radius: 16px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .task-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .btn-add-task {
+            background: #8b5cf6;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+        }
+
+        .task-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            background: #f9fafb;
+            position: relative;
+        }
+
+        .task-item.completed {
+            opacity: 0.6;
+        }
+
+        .task-checkbox {
+            width: 24px;
+            height: 24px;
+            margin-right: 12px;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .task-content {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .task-icon {
+            font-size: 20px;
+        }
+
+        .task-name {
+            font-size: 15px;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .task-item.completed .task-name {
+            text-decoration: line-through;
+        }
+
+        .task-xp {
+            font-size: 13px;
+            font-weight: 600;
+            padding: 4px 8px;
+            border-radius: 4px;
+            margin-left: 8px;
+        }
+
+        .task-xp.positive {
+            background: #dcfce7;
+            color: #16a34a;
+        }
+
+        .task-xp.negative {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .task-actions {
+            display: flex;
+            gap: 4px;
+        }
+
+        .btn-task-delete {
+            background: #ef4444;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            border: none;
+            cursor: pointer;
+        }
+
+        .task-empty {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+
+        .task-modal {
+            max-width: 400px;
+        }
+
+        .task-form {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+            margin-top: 16px;
+        }
+
+        .form-label:first-child {
+            margin-top: 0;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 15px;
+            font-family: inherit;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #8b5cf6;
+        }
+
+        .task-type-selector {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .task-type-option {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .task-type-option:has(input:checked) {
+            border-color: #8b5cf6;
+            background: #f3f4f6;
+        }
+
+        .task-type-option input[type="radio"] {
+            margin-right: 10px;
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .task-type-label {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .task-type-label.good {
+            color: #16a34a;
+        }
+
+        .task-type-label.bad {
+            color: #dc2626;
+        }
+
+        .settings-section {
+            background: white;
+            padding: 20px;
+            border-radius: 16px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .settings-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .btn-setting {
+            background: #6b7280;
+            color: white;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-setting:active {
+            transform: scale(0.98);
+        }
+
+        .backup-info {
+            margin-top: 12px;
+            padding: 12px;
+            background: #f9fafb;
+            border-radius: 8px;
+            font-size: 13px;
+            color: #666;
+            text-align: center;
+        }
+
+        #lastSaveTime {
+            font-weight: 600;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 統計情報 -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">現在レベル</div>
+                <div class="stat-value large" id="currentLevel">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">総XP</div>
+                <div class="stat-value" id="totalXP">0</div>
+                <div class="stat-sub" id="nextLevelXP">次Lvまで: 0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">コイン</div>
+                <div class="stat-value" id="coins">0</div>
+                <div class="stat-sub">💰</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">累計作業時間</div>
+                <div class="stat-value" id="totalTime">0:00:00</div>
+            </div>
+        </div>
+        
+        <!-- 今週の作業時間を別枠に -->
+        <div class="week-time-card">
+            <div class="stat-label">今週の作業時間</div>
+            <div class="stat-value" id="weekTime">0:00:00</div>
+        </div>
+
+        <!-- ストップウォッチ -->
+        <div class="stopwatch-card">
+            <div class="stopwatch-display" id="display">00:00:00</div>
+            <div class="button-group">
+                <button id="startBtn" class="btn-start">開始</button>
+                <button id="pauseBtn" class="btn-pause btn-disabled" disabled>一時停止</button>
+                <button id="stopBtn" class="btn-stop btn-disabled" disabled>停止</button>
+            </div>
+            <button id="scriptBtn" class="btn-script">台本完成 (累計: <span id="scriptCount">0</span>本)</button>
+            <div class="undo-section" id="undoSection" style="display: none;">
+                <button class="btn-undo" id="undoBtn">台本追加を取り消し</button>
+            </div>
+            
+            <!-- 手動入力 -->
+            <div class="manual-input-section">
+                <div class="section-divider"></div>
+                <div class="manual-input-title">手動で時間を追加</div>
+                <div class="manual-input-form">
+                    <div class="time-input-group">
+                        <input type="number" id="manualHours" min="0" max="23" placeholder="0" class="time-input">
+                        <span class="time-unit">時間</span>
+                        <input type="number" id="manualMinutes" min="0" max="59" placeholder="0" class="time-input">
+                        <span class="time-unit">分</span>
+                    </div>
+                    <button id="addManualBtn" class="btn-add-manual">追加</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- バトルセクション -->
+        <div class="battle-section">
+            <div class="section-title">⚔️ モンスターバトル</div>
+            <button id="battleBtn" class="btn-battle">モンスターに挑戦</button>
+        </div>
+
+        <!-- タスクセクション -->
+        <div class="task-section">
+            <div class="task-header">
+                <div class="section-title">📋 今日のタスク</div>
+                <button id="addTaskBtn" class="btn-add-task">+ タスク追加</button>
+            </div>
+            <div id="taskList"></div>
+        </div>
+
+        <!-- 作業履歴 -->
+        <div class="history-section">
+            <div class="section-title">作業履歴（最新10件）</div>
+            <div id="historyList"></div>
+        </div>
+
+        <!-- 設定・バックアップセクション -->
+        <div class="settings-section">
+            <div class="section-title">⚙️ 設定</div>
+            <div class="settings-buttons">
+                <button id="exportBtn" class="btn-setting">📤 データをエクスポート</button>
+                <button id="importBtn" class="btn-setting">📥 データをインポート</button>
+            </div>
+            <input type="file" id="importFileInput" accept=".json" style="display: none;">
+            <div class="backup-info">
+                最終保存: <span id="lastSaveTime">-</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- トースト通知 -->
+    <div id="toast" class="toast"></div>
+
+    <!-- レベルアップ演出 -->
+    <div id="levelupOverlay" class="levelup-overlay">
+        <div class="levelup-content">
+            <div class="levelup-title">LEVEL UP!</div>
+            <div class="levelup-text" id="levelupText">Lv 0 → Lv 1</div>
+        </div>
+    </div>
+
+    <!-- 確認ダイアログ -->
+    <div id="modalOverlay" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-title">確認</div>
+            <div class="modal-text" id="modalText"></div>
+            <div class="modal-buttons">
+                <button class="btn-modal btn-cancel" id="modalCancel">キャンセル</button>
+                <button class="btn-modal btn-confirm" id="modalConfirm">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- バトル演出 -->
+    <div id="battleOverlay" class="battle-overlay">
+        <div class="battle-content">
+            <div class="monster-appear" id="monsterAppear">
+                <div class="monster-emoji" id="monsterEmoji">👾</div>
+                <div class="monster-name" id="monsterName">スライム</div>
+                <div class="monster-level">Lv <span id="monsterLevel">1</span></div>
+            </div>
+            <div class="battle-action" id="battleAction" style="display: none;">
+                <div class="battle-message">⚔️ 戦闘中...</div>
+            </div>
+            <div class="battle-result" id="battleResult" style="display: none;">
+                <div class="result-title" id="resultTitle">勝利！</div>
+                <div class="result-reward" id="resultReward">コイン +50</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- タスク作成・編集モーダル -->
+    <div id="taskModalOverlay" class="modal-overlay">
+        <div class="modal-content task-modal">
+            <div class="modal-title" id="taskModalTitle">タスクを追加</div>
+            <div class="task-form">
+                <label class="form-label">タスク名</label>
+                <input type="text" id="taskNameInput" class="form-input" placeholder="例：朝のランニング" maxlength="30">
+                
+                <label class="form-label">タスクの種類</label>
+                <div class="task-type-selector">
+                    <label class="task-type-option">
+                        <input type="radio" name="taskType" value="good" checked>
+                        <span class="task-type-label good">✅ 良い習慣（XP +200）</span>
+                    </label>
+                    <label class="task-type-option">
+                        <input type="radio" name="taskType" value="bad">
+                        <span class="task-type-label bad">❌ 悪い習慣（XP -200）</span>
+                    </label>
+                </div>
+            </div>
+            <div class="modal-buttons">
+                <button class="btn-modal btn-cancel" id="taskModalCancel">キャンセル</button>
+                <button class="btn-modal btn-confirm" id="taskModalConfirm">追加</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // データ管理
+        const Storage = {
+            get(key, defaultValue = null) {
+                const value = localStorage.getItem(key);
+                return value ? JSON.parse(value) : defaultValue;
+            },
+            set(key, value) {
+                localStorage.setItem(key, JSON.stringify(value));
+            }
+        };
+
+        // レベル計算（ポケモン風の累乗カーブ）
+        const LevelSystem = {
+            xpForLevel(level) {
+                // Lv1: 100XP, Lv2: 250XP, Lv3: 450XP... と緩やかに増加
+                return Math.floor(100 * Math.pow(level, 1.5));
+            },
+            totalXPForLevel(level) {
+                let total = 0;
+                for (let i = 1; i <= level; i++) {
+                    total += this.xpForLevel(i);
+                }
+                return total;
+            },
+            getLevelFromXP(xp) {
+                let level = 0;
+                while (this.totalXPForLevel(level + 1) <= xp) {
+                    level++;
+                }
+                return level;
+            },
+            getXPForNextLevel(currentXP) {
+                const currentLevel = this.getLevelFromXP(currentXP);
+                const nextLevelTotalXP = this.totalXPForLevel(currentLevel + 1);
+                return nextLevelTotalXP - currentXP;
+            }
+        };
+
+        // XP計算（台本1本 = 作業5時間分）
+        const XPCalculator = {
+            fromWorkSeconds(seconds) {
+                // 5時間 = 18000秒 = 1000XP として計算
+                return Math.floor((seconds / 18000) * 1000);
+            },
+            fromScript() {
+                // 台本1本 = 1000XP
+                return 1000;
+            }
+        };
+
+        // 週の開始日（月曜）を取得
+        function getWeekStart(date) {
+            const d = new Date(date);
+            const day = d.getDay();
+            const diff = day === 0 ? -6 : 1 - day; // 日曜日は-6、それ以外は1-day
+            d.setDate(d.getDate() + diff);
+            d.setHours(0, 0, 0, 0);
+            return d;
+        }
+
+        // モンスターデータ
+        const MonsterData = [
+            { minLevel: 0, maxLevel: 2, name: 'スライム', emoji: '🟢', baseCoins: 10 },
+            { minLevel: 1, maxLevel: 4, name: 'ゴブリン', emoji: '👺', baseCoins: 20 },
+            { minLevel: 3, maxLevel: 6, name: 'オーク', emoji: '🧟', baseCoins: 30 },
+            { minLevel: 5, maxLevel: 9, name: 'ワイバーン', emoji: '🦎', baseCoins: 50 },
+            { minLevel: 7, maxLevel: 12, name: 'ドラゴン', emoji: '🐉', baseCoins: 80 },
+            { minLevel: 10, maxLevel: 15, name: 'デーモン', emoji: '👹', baseCoins: 120 },
+            { minLevel: 13, maxLevel: 20, name: 'リッチ', emoji: '💀', baseCoins: 180 },
+            { minLevel: 16, maxLevel: 999, name: '魔王', emoji: '😈', baseCoins: 250 },
+        ];
+
+        // バトルシステム
+        const BattleSystem = {
+            getRandomMonster(playerLevel) {
+                // プレイヤーレベル±2のモンスター候補を抽出
+                const candidates = MonsterData.filter(m => {
+                    return m.minLevel <= playerLevel + 2 && m.maxLevel >= playerLevel - 2;
+                });
+                
+                if (candidates.length === 0) {
+                    // 候補がない場合は全体からランダム
+                    return MonsterData[Math.floor(Math.random() * MonsterData.length)];
+                }
+                
+                // ランダムに選択
+                const monster = candidates[Math.floor(Math.random() * candidates.length)];
+                
+                // モンスターレベルを決定（プレイヤーレベル±2の範囲）
+                const minLv = Math.max(1, playerLevel - 2);
+                const maxLv = playerLevel + 2;
+                const monsterLevel = minLv + Math.floor(Math.random() * (maxLv - minLv + 1));
+                
+                return {
+                    ...monster,
+                    level: monsterLevel
+                };
+            },
+            
+            calculateWinChance(playerLevel, monsterLevel) {
+                // レベル差による勝率計算
+                const levelDiff = playerLevel - monsterLevel;
+                // 基本50%、レベル差1につき±15%
+                let winChance = 50 + (levelDiff * 15);
+                // 最低10%、最高90%に制限
+                return Math.max(10, Math.min(90, winChance));
+            },
+            
+            battle(playerLevel, monster) {
+                const winChance = this.calculateWinChance(playerLevel, monster.level);
+                const roll = Math.random() * 100;
+                const won = roll < winChance;
+                
+                // 報酬計算（モンスターレベルに応じて増加）
+                const coins = won ? Math.floor(monster.baseCoins * (1 + monster.level * 0.1)) : 0;
+                
+                return {
+                    won,
+                    coins,
+                    winChance: Math.round(winChance)
+                };
+            }
+        };
+
+        // 時間フォーマット
+        function formatTime(seconds) {
+            const h = Math.floor(seconds / 3600);
+            const m = Math.floor((seconds % 3600) / 60);
+            const s = seconds % 60;
+            return `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        }
+
+        function formatDateTime(date) {
+            const d = new Date(date);
+            return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+        }
+
+        // アプリケーション状態
+        class AppState {
+            constructor() {
+                this.workLogs = Storage.get('workLogs', []);
+                this.scriptCount = Storage.get('scriptCount', 0);
+                this.totalXP = Storage.get('totalXP', 0);
+                this.coins = Storage.get('coins', 0);
+                this.tasks = Storage.get('tasks', []);
+                this.lastTaskResetDate = Storage.get('lastTaskResetDate', null);
+                this.lastScriptDate = Storage.get('lastScriptDate', null);
+                this.lastScriptAction = null;
+                
+                // タスクの日次リセットチェック
+                this.checkTaskReset();
+                
+                // ストップウォッチ状態
+                this.running = false;
+                this.paused = false;
+                this.startTime = null;
+                this.pausedTime = 0;
+                this.elapsedSeconds = 0;
+            }
+
+            save() {
+                Storage.set('workLogs', this.workLogs);
+                Storage.set('scriptCount', this.scriptCount);
+                Storage.set('totalXP', this.totalXP);
+                Storage.set('coins', this.coins);
+                Storage.set('tasks', this.tasks);
+                Storage.set('lastTaskResetDate', this.lastTaskResetDate);
+                Storage.set('lastScriptDate', this.lastScriptDate);
+                Storage.set('lastSaveTime', new Date().toISOString());
+            }
+
+            getAllData() {
+                return {
+                    workLogs: this.workLogs,
+                    scriptCount: this.scriptCount,
+                    totalXP: this.totalXP,
+                    coins: this.coins,
+                    tasks: this.tasks,
+                    lastTaskResetDate: this.lastTaskResetDate,
+                    lastScriptDate: this.lastScriptDate,
+                    exportDate: new Date().toISOString(),
+                    version: '1.0'
+                };
+            }
+
+            restoreData(data) {
+                // バージョンチェック（将来の拡張用）
+                if (data.version) {
+                    this.workLogs = data.workLogs || [];
+                    this.scriptCount = data.scriptCount || 0;
+                    this.totalXP = data.totalXP || 0;
+                    this.coins = data.coins || 0;
+                    this.tasks = data.tasks || [];
+                    this.lastTaskResetDate = data.lastTaskResetDate || null;
+                    this.lastScriptDate = data.lastScriptDate || null;
+                    this.save();
+                    return true;
+                }
+                return false;
+            }
+
+            checkTaskReset() {
+                const today = new Date().toDateString();
+                if (this.lastTaskResetDate !== today) {
+                    // 日付が変わったらタスクのチェックをリセット
+                    this.tasks.forEach(task => {
+                        task.completed = false;
+                    });
+                    this.lastTaskResetDate = today;
+                    this.save();
+                }
+            }
+
+            addTask(name, type) {
+                const task = {
+                    id: Date.now(),
+                    name,
+                    type, // 'good' or 'bad'
+                    completed: false,
+                    xp: 200 // 1時間分のXP
+                };
+                this.tasks.push(task);
+                this.save();
+                return task;
+            }
+
+            deleteTask(id) {
+                this.tasks = this.tasks.filter(t => t.id !== id);
+                this.save();
+            }
+
+            toggleTask(id) {
+                const task = this.tasks.find(t => t.id === id);
+                if (!task) return null;
+
+                task.completed = !task.completed;
+                
+                // XPの増減
+                const xpChange = task.type === 'good' ? task.xp : -task.xp;
+                if (task.completed) {
+                    this.totalXP += xpChange;
+                } else {
+                    this.totalXP -= xpChange;
+                }
+                
+                // XPが負にならないようにする
+                this.totalXP = Math.max(0, this.totalXP);
+                
+                this.save();
+                return { task, xpChange: task.completed ? xpChange : -xpChange };
+            }
+
+            addWorkLog(startTime, endTime, seconds) {
+                const xp = XPCalculator.fromWorkSeconds(seconds);
+                const log = {
+                    id: Date.now(),
+                    type: 'work',
+                    startTime,
+                    endTime,
+                    seconds,
+                    xp,
+                    timestamp: startTime
+                };
+                this.workLogs.unshift(log);
+                this.totalXP += xp;
+                this.save();
+                return log;
+            }
+
+            deleteWorkLog(id) {
+                const log = this.workLogs.find(l => l.id === id);
+                if (log) {
+                    this.workLogs = this.workLogs.filter(l => l.id !== id);
+                    this.totalXP -= log.xp;
+                    this.save();
+                    return true;
+                }
+                return false;
+            }
+
+            addScript() {
+                const xp = XPCalculator.fromScript();
+                const now = new Date();
+                this.scriptCount++;
+                this.totalXP += xp;
+                this.lastScriptDate = now.toDateString();
+                this.lastScriptAction = {
+                    count: this.scriptCount,
+                    xp: this.totalXP,
+                    timestamp: Date.now()
+                };
+                this.save();
+                return xp;
+            }
+
+            undoScript() {
+                if (this.lastScriptAction) {
+                    this.scriptCount = this.lastScriptAction.count - 1;
+                    this.totalXP = this.lastScriptAction.xp - XPCalculator.fromScript();
+                    this.lastScriptAction = null;
+                    this.save();
+                    return true;
+                }
+                return false;
+            }
+
+            getTotalWorkSeconds() {
+                return this.workLogs.reduce((sum, log) => sum + log.seconds, 0);
+            }
+
+            getWeekWorkSeconds() {
+                const weekStart = getWeekStart(new Date());
+                return this.workLogs
+                    .filter(log => new Date(log.timestamp) >= weekStart)
+                    .reduce((sum, log) => sum + log.seconds, 0);
+            }
+        }
+
+        // UI管理
+        class UI {
+            constructor() {
+                this.display = document.getElementById('display');
+                this.startBtn = document.getElementById('startBtn');
+                this.pauseBtn = document.getElementById('pauseBtn');
+                this.stopBtn = document.getElementById('stopBtn');
+                this.scriptBtn = document.getElementById('scriptBtn');
+                this.undoBtn = document.getElementById('undoBtn');
+                this.undoSection = document.getElementById('undoSection');
+                
+                this.manualHours = document.getElementById('manualHours');
+                this.manualMinutes = document.getElementById('manualMinutes');
+                this.addManualBtn = document.getElementById('addManualBtn');
+                
+                this.battleBtn = document.getElementById('battleBtn');
+                
+                this.addTaskBtn = document.getElementById('addTaskBtn');
+                this.taskList = document.getElementById('taskList');
+                
+                this.currentLevel = document.getElementById('currentLevel');
+                this.totalXP = document.getElementById('totalXP');
+                this.nextLevelXP = document.getElementById('nextLevelXP');
+                this.coins = document.getElementById('coins');
+                this.totalTime = document.getElementById('totalTime');
+                this.weekTime = document.getElementById('weekTime');
+                this.scriptCount = document.getElementById('scriptCount');
+                this.historyList = document.getElementById('historyList');
+                
+                this.toast = document.getElementById('toast');
+                this.levelupOverlay = document.getElementById('levelupOverlay');
+                this.levelupText = document.getElementById('levelupText');
+                
+                this.battleOverlay = document.getElementById('battleOverlay');
+                this.monsterAppear = document.getElementById('monsterAppear');
+                this.monsterEmoji = document.getElementById('monsterEmoji');
+                this.monsterName = document.getElementById('monsterName');
+                this.monsterLevel = document.getElementById('monsterLevel');
+                this.battleAction = document.getElementById('battleAction');
+                this.battleResult = document.getElementById('battleResult');
+                this.resultTitle = document.getElementById('resultTitle');
+                this.resultReward = document.getElementById('resultReward');
+                
+                this.taskModalOverlay = document.getElementById('taskModalOverlay');
+                this.taskModalTitle = document.getElementById('taskModalTitle');
+                this.taskNameInput = document.getElementById('taskNameInput');
+                this.taskModalCancel = document.getElementById('taskModalCancel');
+                this.taskModalConfirm = document.getElementById('taskModalConfirm');
+                
+                this.exportBtn = document.getElementById('exportBtn');
+                this.importBtn = document.getElementById('importBtn');
+                this.importFileInput = document.getElementById('importFileInput');
+                this.lastSaveTime = document.getElementById('lastSaveTime');
+                
+                this.modalOverlay = document.getElementById('modalOverlay');
+                this.modalText = document.getElementById('modalText');
+                this.modalCancel = document.getElementById('modalCancel');
+                this.modalConfirm = document.getElementById('modalConfirm');
+            }
+
+            updateStats(state) {
+                const level = LevelSystem.getLevelFromXP(state.totalXP);
+                const nextXP = LevelSystem.getXPForNextLevel(state.totalXP);
+                
+                this.currentLevel.textContent = level;
+                this.totalXP.textContent = state.totalXP.toLocaleString();
+                this.nextLevelXP.textContent = `次Lvまで: ${nextXP.toLocaleString()}`;
+                this.coins.textContent = state.coins.toLocaleString();
+                this.totalTime.textContent = formatTime(state.getTotalWorkSeconds());
+                this.weekTime.textContent = formatTime(state.getWeekWorkSeconds());
+                this.scriptCount.textContent = state.scriptCount;
+                
+                // 最終保存時刻の更新
+                this.updateLastSaveTime();
+            }
+
+            updateLastSaveTime() {
+                const lastSave = Storage.get('lastSaveTime');
+                if (lastSave) {
+                    const date = new Date(lastSave);
+                    const formatted = `${date.getMonth() + 1}/${date.getDate()} ${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
+                    this.lastSaveTime.textContent = formatted;
+                } else {
+                    this.lastSaveTime.textContent = '-';
+                }
+            }
+
+            updateStopwatch(seconds) {
+                this.display.textContent = formatTime(seconds);
+            }
+
+            setStopwatchState(running, paused) {
+                if (running) {
+                    this.startBtn.disabled = true;
+                    this.startBtn.classList.add('btn-disabled');
+                    
+                    if (paused) {
+                        this.pauseBtn.disabled = true;
+                        this.pauseBtn.classList.add('btn-disabled');
+                        this.startBtn.disabled = false;
+                        this.startBtn.classList.remove('btn-disabled');
+                        this.startBtn.textContent = '再開';
+                    } else {
+                        this.pauseBtn.disabled = false;
+                        this.pauseBtn.classList.remove('btn-disabled');
+                    }
+                    
+                    this.stopBtn.disabled = false;
+                    this.stopBtn.classList.remove('btn-disabled');
+                } else {
+                    this.startBtn.disabled = false;
+                    this.startBtn.classList.remove('btn-disabled');
+                    this.startBtn.textContent = '開始';
+                    this.pauseBtn.disabled = true;
+                    this.pauseBtn.classList.add('btn-disabled');
+                    this.stopBtn.disabled = true;
+                    this.stopBtn.classList.add('btn-disabled');
+                }
+            }
+
+            showToast(message) {
+                this.toast.textContent = message;
+                this.toast.classList.add('show');
+                setTimeout(() => {
+                    this.toast.classList.remove('show');
+                }, 3000);
+            }
+
+            showLevelUp(oldLevel, newLevel) {
+                this.levelupText.textContent = `Lv ${oldLevel} → Lv ${newLevel}`;
+                this.levelupOverlay.style.display = 'flex';
+                setTimeout(() => {
+                    this.levelupOverlay.style.display = 'none';
+                }, 3000);
+            }
+
+            showModal(message) {
+                return new Promise((resolve) => {
+                    this.modalText.textContent = message;
+                    this.modalOverlay.style.display = 'flex';
+                    
+                    const onConfirm = () => {
+                        this.modalOverlay.style.display = 'none';
+                        cleanup();
+                        resolve(true);
+                    };
+                    
+                    const onCancel = () => {
+                        this.modalOverlay.style.display = 'none';
+                        cleanup();
+                        resolve(false);
+                    };
+                    
+                    const cleanup = () => {
+                        this.modalConfirm.removeEventListener('click', onConfirm);
+                        this.modalCancel.removeEventListener('click', onCancel);
+                    };
+                    
+                    this.modalConfirm.addEventListener('click', onConfirm);
+                    this.modalCancel.addEventListener('click', onCancel);
+                });
+            }
+
+            updateHistory(state) {
+                const logs = state.workLogs.slice(0, 10);
+                
+                if (logs.length === 0) {
+                    this.historyList.innerHTML = '<div class="empty-message">まだ作業ログがありません</div>';
+                    return;
+                }
+                
+                this.historyList.innerHTML = logs.map(log => `
+                    <div class="history-item">
+                        <div class="history-info">
+                            <div class="history-date">${formatDateTime(log.startTime)}</div>
+                            <div class="history-duration">${formatTime(log.seconds)}</div>
+                        </div>
+                        <button class="btn-delete" data-id="${log.id}">削除</button>
+                    </div>
+                `).join('');
+                
+                // 削除ボタンのイベント設定
+                this.historyList.querySelectorAll('.btn-delete').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const id = parseInt(btn.dataset.id);
+                        app.deleteWorkLog(id);
+                    });
+                });
+            }
+
+            updateUndoButton(state) {
+                if (state.lastScriptAction) {
+                    this.undoSection.style.display = 'block';
+                } else {
+                    this.undoSection.style.display = 'none';
+                }
+            }
+
+            updateTaskList(state, app) {
+                if (state.tasks.length === 0) {
+                    this.taskList.innerHTML = '<div class="task-empty">タスクがありません<br>「+ タスク追加」から習慣を追加しましょう</div>';
+                    return;
+                }
+
+                this.taskList.innerHTML = state.tasks.map(task => `
+                    <div class="task-item ${task.completed ? 'completed' : ''}">
+                        <input type="checkbox" class="task-checkbox" data-id="${task.id}" ${task.completed ? 'checked' : ''}>
+                        <div class="task-content">
+                            <span class="task-icon">${task.type === 'good' ? '✅' : '❌'}</span>
+                            <span class="task-name">${task.name}</span>
+                            <span class="task-xp ${task.type === 'good' ? 'positive' : 'negative'}">
+                                ${task.type === 'good' ? '+' : '-'}${task.xp}XP
+                            </span>
+                        </div>
+                        <div class="task-actions">
+                            <button class="btn-task-delete" data-id="${task.id}">削除</button>
+                        </div>
+                    </div>
+                `).join('');
+
+                // チェックボックスのイベント
+                this.taskList.querySelectorAll('.task-checkbox').forEach(checkbox => {
+                    checkbox.addEventListener('change', (e) => {
+                        const id = parseInt(e.target.dataset.id);
+                        app.toggleTask(id);
+                    });
+                });
+
+                // 削除ボタンのイベント
+                this.taskList.querySelectorAll('.btn-task-delete').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const id = parseInt(btn.dataset.id);
+                        app.deleteTask(id);
+                    });
+                });
+            }
+
+            showTaskModal() {
+                return new Promise((resolve) => {
+                    this.taskModalTitle.textContent = 'タスクを追加';
+                    this.taskNameInput.value = '';
+                    document.querySelector('input[name="taskType"][value="good"]').checked = true;
+                    this.taskModalOverlay.style.display = 'flex';
+
+                    const onConfirm = () => {
+                        const name = this.taskNameInput.value.trim();
+                        const type = document.querySelector('input[name="taskType"]:checked').value;
+                        
+                        if (!name) {
+                            this.showToast('タスク名を入力してください');
+                            return;
+                        }
+
+                        this.taskModalOverlay.style.display = 'none';
+                        cleanup();
+                        resolve({ name, type });
+                    };
+
+                    const onCancel = () => {
+                        this.taskModalOverlay.style.display = 'none';
+                        cleanup();
+                        resolve(null);
+                    };
+
+                    const cleanup = () => {
+                        this.taskModalConfirm.removeEventListener('click', onConfirm);
+                        this.taskModalCancel.removeEventListener('click', onCancel);
+                    };
+
+                    this.taskModalConfirm.addEventListener('click', onConfirm);
+                    this.taskModalCancel.addEventListener('click', onCancel);
+                });
+            }
+
+            async showBattle(monster, result) {
+                return new Promise((resolve) => {
+                    // モンスター登場
+                    this.monsterEmoji.textContent = monster.emoji;
+                    this.monsterName.textContent = monster.name;
+                    this.monsterLevel.textContent = monster.level;
+                    
+                    this.monsterAppear.style.display = 'block';
+                    this.battleAction.style.display = 'none';
+                    this.battleResult.style.display = 'none';
+                    this.battleOverlay.style.display = 'flex';
+                    
+                    // 1.5秒後に戦闘開始
+                    setTimeout(() => {
+                        this.monsterAppear.style.display = 'none';
+                        this.battleAction.style.display = 'block';
+                        
+                        // 1.5秒後に結果表示
+                        setTimeout(() => {
+                            this.battleAction.style.display = 'none';
+                            this.battleResult.style.display = 'block';
+                            
+                            if (result.won) {
+                                this.resultTitle.textContent = '勝利！';
+                                this.resultTitle.className = 'result-title win';
+                                this.resultReward.textContent = `💰 コイン +${result.coins}`;
+                            } else {
+                                this.resultTitle.textContent = '敗北...';
+                                this.resultTitle.className = 'result-title lose';
+                                this.resultReward.textContent = '報酬なし';
+                            }
+                            
+                            // 2.5秒後に閉じる
+                            setTimeout(() => {
+                                this.battleOverlay.style.display = 'none';
+                                resolve();
+                            }, 2500);
+                        }, 1500);
+                    }, 1500);
+                });
+            }
+        }
+
+        // アプリケーション本体
+        class App {
+            constructor() {
+                this.state = new AppState();
+                this.ui = new UI();
+                this.timer = null;
+                
+                this.init();
+            }
+
+            init() {
+                // 初期表示更新
+                this.ui.updateStats(this.state);
+                this.ui.updateHistory(this.state);
+                this.ui.updateUndoButton(this.state);
+                this.ui.updateTaskList(this.state, this);
+                this.ui.setStopwatchState(false, false);
+                
+                // イベントリスナー設定
+                this.ui.startBtn.addEventListener('click', () => this.start());
+                this.ui.pauseBtn.addEventListener('click', () => this.pause());
+                this.ui.stopBtn.addEventListener('click', () => this.stop());
+                this.ui.scriptBtn.addEventListener('click', () => this.addScript());
+                this.ui.undoBtn.addEventListener('click', () => this.undoScript());
+                this.ui.addManualBtn.addEventListener('click', () => this.addManualTime());
+                this.ui.battleBtn.addEventListener('click', () => this.startBattle());
+                this.ui.addTaskBtn.addEventListener('click', () => this.addTask());
+                this.ui.exportBtn.addEventListener('click', () => this.exportData());
+                this.ui.importBtn.addEventListener('click', () => this.ui.importFileInput.click());
+                this.ui.importFileInput.addEventListener('change', (e) => this.importData(e));
+                
+                // バックグラウンド復帰時の処理
+                document.addEventListener('visibilitychange', () => {
+                    if (!document.hidden && this.state.running && !this.state.paused) {
+                        // 表示復帰時に経過時間を再計算
+                        const now = Date.now();
+                        this.state.elapsedSeconds = Math.floor((now - this.state.startTime) / 1000);
+                        this.ui.updateStopwatch(this.state.elapsedSeconds);
+                    }
+                    
+                    // タスクのリセットチェック
+                    this.state.checkTaskReset();
+                    this.ui.updateTaskList(this.state, this);
+                });
+            }
+
+            start() {
+                const now = Date.now();
+                
+                if (!this.state.running) {
+                    // 新規開始
+                    this.state.running = true;
+                    this.state.paused = false;
+                    this.state.startTime = now;
+                    this.state.pausedTime = 0;
+                    this.state.elapsedSeconds = 0;
+                } else {
+                    // 再開
+                    this.state.paused = false;
+                    this.state.startTime = now - (this.state.elapsedSeconds * 1000);
+                }
+                
+                this.ui.setStopwatchState(true, false);
+                this.startTimer();
+            }
+
+            pause() {
+                this.state.paused = true;
+                this.state.pausedTime = this.state.elapsedSeconds;
+                this.stopTimer();
+                this.ui.setStopwatchState(true, true);
+            }
+
+            stop() {
+                const endTime = Date.now();
+                const seconds = this.state.elapsedSeconds;
+                
+                if (seconds > 0) {
+                    const oldLevel = LevelSystem.getLevelFromXP(this.state.totalXP);
+                    
+                    // ログ保存
+                    this.state.addWorkLog(this.state.startTime, endTime, seconds);
+                    
+                    // レベルアップチェック
+                    const newLevel = LevelSystem.getLevelFromXP(this.state.totalXP);
+                    if (newLevel > oldLevel) {
+                        this.ui.showLevelUp(oldLevel, newLevel);
+                    }
+                    
+                    // UI更新
+                    this.ui.updateStats(this.state);
+                    this.ui.updateHistory(this.state);
+                    this.ui.showToast(`記録しました：${formatTime(seconds)}`);
+                }
+                
+                // リセット
+                this.state.running = false;
+                this.state.paused = false;
+                this.state.elapsedSeconds = 0;
+                this.stopTimer();
+                this.ui.setStopwatchState(false, false);
+                this.ui.updateStopwatch(0);
+            }
+
+            async addScript() {
+                const today = new Date().toDateString();
+                
+                // 同日2回目チェック
+                if (this.state.lastScriptDate === today) {
+                    const confirmed = await this.ui.showModal('今日は既に台本を追加しています。\n本当に追加しますか？');
+                    if (!confirmed) return;
+                }
+                
+                const oldLevel = LevelSystem.getLevelFromXP(this.state.totalXP);
+                const xp = this.state.addScript();
+                const newLevel = LevelSystem.getLevelFromXP(this.state.totalXP);
+                
+                // レベルアップチェック
+                if (newLevel > oldLevel) {
+                    this.ui.showLevelUp(oldLevel, newLevel);
+                }
+                
+                // UI更新
+                this.ui.updateStats(this.state);
+                this.ui.updateUndoButton(this.state);
+                this.ui.showToast(`台本を1本追加しました（累計${this.state.scriptCount}本）＋獲得XP +${xp}`);
+            }
+
+            undoScript() {
+                if (this.state.undoScript()) {
+                    this.ui.updateStats(this.state);
+                    this.ui.updateUndoButton(this.state);
+                    this.ui.showToast('台本追加を取り消しました');
+                }
+            }
+
+            deleteWorkLog(id) {
+                const oldLevel = LevelSystem.getLevelFromXP(this.state.totalXP);
+                
+                if (this.state.deleteWorkLog(id)) {
+                    const newLevel = LevelSystem.getLevelFromXP(this.state.totalXP);
+                    
+                    this.ui.updateStats(this.state);
+                    this.ui.updateHistory(this.state);
+                    this.ui.showToast('作業ログを削除しました');
+                    
+                    // レベルダウンした場合も通知（演出なし）
+                    if (newLevel < oldLevel) {
+                        setTimeout(() => {
+                            this.ui.showToast(`レベルが ${oldLevel} → ${newLevel} に変更されました`);
+                        }, 3000);
+                    }
+                }
+            }
+
+            addManualTime() {
+                const hours = parseInt(this.ui.manualHours.value) || 0;
+                const minutes = parseInt(this.ui.manualMinutes.value) || 0;
+                
+                // 入力値チェック
+                if (hours === 0 && minutes === 0) {
+                    this.ui.showToast('時間を入力してください');
+                    return;
+                }
+                
+                if (hours < 0 || hours > 23 || minutes < 0 || minutes > 59) {
+                    this.ui.showToast('正しい時間を入力してください');
+                    return;
+                }
+                
+                // 秒数に変換
+                const seconds = (hours * 3600) + (minutes * 60);
+                const now = Date.now();
+                
+                const oldLevel = LevelSystem.getLevelFromXP(this.state.totalXP);
+                
+                // ログ保存（手動入力は現在時刻から逆算した開始時刻を設定）
+                const startTime = now - (seconds * 1000);
+                this.state.addWorkLog(startTime, now, seconds);
+                
+                // レベルアップチェック
+                const newLevel = LevelSystem.getLevelFromXP(this.state.totalXP);
+                if (newLevel > oldLevel) {
+                    this.ui.showLevelUp(oldLevel, newLevel);
+                }
+                
+                // UI更新
+                this.ui.updateStats(this.state);
+                this.ui.updateHistory(this.state);
+                
+                // 入力フィールドをクリア
+                this.ui.manualHours.value = '';
+                this.ui.manualMinutes.value = '';
+                
+                // トースト表示
+                const timeStr = hours > 0 ? `${hours}時間${minutes}分` : `${minutes}分`;
+                this.ui.showToast(`手動で${timeStr}を追加しました`);
+            }
+
+            async startBattle() {
+                const playerLevel = LevelSystem.getLevelFromXP(this.state.totalXP);
+                
+                // Lv0では戦えない
+                if (playerLevel === 0) {
+                    this.ui.showToast('レベルが足りません（Lv1以上で挑戦可能）');
+                    return;
+                }
+                
+                // モンスター決定
+                const monster = BattleSystem.getRandomMonster(playerLevel);
+                
+                // バトル実行
+                const result = BattleSystem.battle(playerLevel, monster);
+                
+                // 演出表示
+                await this.ui.showBattle(monster, result);
+                
+                // 勝利時の処理
+                if (result.won) {
+                    this.state.coins += result.coins;
+                    this.state.save();
+                    this.ui.updateStats(this.state);
+                    
+                    setTimeout(() => {
+                        this.ui.showToast(`${monster.name}に勝利！コイン +${result.coins}`);
+                    }, 500);
+                } else {
+                    setTimeout(() => {
+                        this.ui.showToast(`${monster.name}に敗北...`);
+                    }, 500);
+                }
+            }
+
+            async addTask() {
+                const result = await this.ui.showTaskModal();
+                if (result) {
+                    this.state.addTask(result.name, result.type);
+                    this.ui.updateTaskList(this.state, this);
+                    const typeText = result.type === 'good' ? '良い習慣' : '悪い習慣';
+                    this.ui.showToast(`「${result.name}」を${typeText}として追加しました`);
+                }
+            }
+
+            deleteTask(id) {
+                this.state.deleteTask(id);
+                this.ui.updateTaskList(this.state, this);
+                this.ui.showToast('タスクを削除しました');
+            }
+
+            toggleTask(id) {
+                const oldLevel = LevelSystem.getLevelFromXP(this.state.totalXP);
+                const result = this.state.toggleTask(id);
+                
+                if (!result) return;
+                
+                const { task, xpChange } = result;
+                const newLevel = LevelSystem.getLevelFromXP(this.state.totalXP);
+                
+                // レベルアップチェック
+                if (newLevel > oldLevel) {
+                    this.ui.showLevelUp(oldLevel, newLevel);
+                }
+                
+                // UI更新
+                this.ui.updateStats(this.state);
+                this.ui.updateTaskList(this.state, this);
+                
+                // トースト表示
+                if (task.completed) {
+                    const xpText = xpChange > 0 ? `+${xpChange}` : `${xpChange}`;
+                    this.ui.showToast(`${task.name}を完了！XP ${xpText}`);
+                } else {
+                    this.ui.showToast(`${task.name}のチェックを解除しました`);
+                }
+                
+                // レベルダウンチェック
+                if (newLevel < oldLevel) {
+                    setTimeout(() => {
+                        this.ui.showToast(`レベルが ${oldLevel} → ${newLevel} に変更されました`);
+                    }, 3000);
+                }
+            }
+
+            exportData() {
+                try {
+                    const data = this.state.getAllData();
+                    const jsonStr = JSON.stringify(data, null, 2);
+                    const blob = new Blob([jsonStr], { type: 'application/json' });
+                    const url = URL.createObjectURL(blob);
+                    
+                    const a = document.createElement('a');
+                    a.href = url;
+                    const date = new Date();
+                    const dateStr = `${date.getFullYear()}${String(date.getMonth() + 1).padStart(2, '0')}${String(date.getDate()).padStart(2, '0')}`;
+                    a.download = `sidework-backup-${dateStr}.json`;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                    
+                    this.ui.showToast('データをエクスポートしました');
+                } catch (error) {
+                    console.error('Export error:', error);
+                    this.ui.showToast('エクスポートに失敗しました');
+                }
+            }
+
+            async importData(event) {
+                const file = event.target.files[0];
+                if (!file) return;
+                
+                try {
+                    const text = await file.text();
+                    const data = JSON.parse(text);
+                    
+                    // データの検証
+                    if (!data.version) {
+                        this.ui.showToast('無効なバックアップファイルです');
+                        return;
+                    }
+                    
+                    // 確認ダイアログ
+                    const confirmed = await this.ui.showModal(
+                        '現在のデータを上書きしてインポートします。\n' +
+                        'この操作は取り消せません。\n' +
+                        '本当に実行しますか？'
+                    );
+                    
+                    if (!confirmed) {
+                        this.ui.importFileInput.value = '';
+                        return;
+                    }
+                    
+                    // データ復元
+                    if (this.state.restoreData(data)) {
+                        // UI全体を更新
+                        this.ui.updateStats(this.state);
+                        this.ui.updateHistory(this.state);
+                        this.ui.updateTaskList(this.state, this);
+                        this.ui.updateUndoButton(this.state);
+                        
+                        this.ui.showToast('データをインポートしました');
+                    } else {
+                        this.ui.showToast('インポートに失敗しました');
+                    }
+                } catch (error) {
+                    console.error('Import error:', error);
+                    this.ui.showToast('ファイルの読み込みに失敗しました');
+                }
+                
+                // ファイル入力をリセット
+                this.ui.importFileInput.value = '';
+            }
+
+            startTimer() {
+                this.timer = setInterval(() => {
+                    const now = Date.now();
+                    this.state.elapsedSeconds = Math.floor((now - this.state.startTime) / 1000);
+                    this.ui.updateStopwatch(this.state.elapsedSeconds);
+                }, 100); // 100msごとに更新（スムーズな表示のため）
+            }
+
+            stopTimer() {
+                if (this.timer) {
+                    clearInterval(this.timer);
+                    this.timer = null;
+                }
+            }
+        }
+
+        // アプリ起動
+        const app = new App();
+    </script>
+</body>
+</html>
